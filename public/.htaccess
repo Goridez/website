@@ -1,0 +1,38 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+        # Custom 301 RedirectsAdd commentMore actions
+    Redirect 301 /contactus https://www.goridez.com/contact-us
+    Redirect 301 /aboutus https://www.goridez.com/about-us
+    Redirect 301 /frequently-asked-questions https://www.goridez.com/
+    Redirect 301 /partner-with-us https://www.goridez.com/
+    Redirect 301 /refunds-and-cancellation https://www.goridez.com/refunds
+
+    Redirect 301 /blog-detail/Top-10-places-to-visit-in-Northeast-India https://www.goridez.com/blogs
+    Redirect 301 /blog-detail/top-10-places-to-visit-in-northeast-india https://www.goridez.com/blogs
+    Redirect 301 /blog-detail/11-Best-Places-to-Visit-in-Guwahati-in-2024 https://www.goridez.com/blogs
+    Redirect 301 /special-offer https://www.goridez.com/
+    Redirect 301 /tel:918761080440 https://www.goridez.com/contact-us
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

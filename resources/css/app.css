@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import "../../node_modules/preline/variants.css";  
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+@source "../../node_modules/preline/dist/*.js";
+
+@plugin "@tailwindcss/forms";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+@layer base {
+    :root {
+      --font-sans: "Figtree", system-ui, sans-serif;
+      --font-poppins: "Poppins", sans-serif;
+      --font-vietnam-pro: "Be Vietnam Pro", serif;
+      --font-satoshi-medium: "Satoshi-Medium", serif;
+      --font-rubik: "Rubik", serif;
+      --font-mona: "Mona Sans", serif;
+      --font-funnel:  "Funnel Display", sans-serif;
+      
+      --color-goridez-red: #ec3323;
+    }
+  }
+   
+  @layer utilities {
+    .font-Poppins {
+      font-family: var(--font-poppins);
+    }
+    .font-VietanamPro{
+      font-family: var(--font-vietnam-pro);
+    }
+    .font-satoshi-medium {
+      font-family: var(--font-satoshi-medium);
+    }
+    .font-rubik {
+      font-family: var(--font-rubik);
+    }
+    .font-Mona {
+      font-family: var(--font-mona);
+    }
+    .font-Funnel {
+      font-family: var(--font-funnel);
+    }
+    .text-GoridezRed {
+      color: var(--color-goridez-red);
+    }
+    .bg-GoridezRed {
+      background-color: var(--color-goridez-red);
+    }
+
+      .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  }
+
+
+@layer components {
+   
+
+
+
+.notification-item
+{
+  
+  @apply border-b border-gray-200;
+}
+
+
+
+
+
+.dt-layout-row:has(.dt-search),
+.dt-layout-row:has(.dt-length),
+.dt-layout-row:has(.dt-paging) {
+  display: none !important;
+}
+    .vc { 
+        border-radius: 1.5rem !important;
+        font-family: var(--font-vietnam-pro) !important;
+        z-index: 9999 !important;
+        margin-top: .8rem   !important;
+    }
+    [data-vc=time] {
+        border-style:  dashed !important;
+    }
+    button {
+      cursor: pointer;
+    }
+
+     @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .dot-pulse {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .dot-1 { animation-delay: 0ms; }
+        .dot-2 { animation-delay: 200ms; }
+        .dot-3 { animation-delay: 400ms; }
+        
+  }
