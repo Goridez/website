@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Carbon;
+use App\Helpers\DataTableHelper;
 
 class LocationController extends Controller
 {
@@ -27,8 +28,7 @@ class LocationController extends Controller
 
         return DataTables::of($locations) 
             ->addColumn('status_badge', function($location) {
-                $color = $location->status === 'active' ? 'bg-emerald-50 text-emerald-600 dark:bg-white/10 dark:text-white' : 'bg-red-50 text-red-600 dark:bg-white/10 dark:text-white';
-                return '<span class="inline-flex items-center gap-x-1.5 py-1.5 px-3 rounded-full text-[10px] font-medium '.$color.'"> <i class="fa-duotone fa-circle-check fa-lg"></i> '.ucfirst($location->status).'</span>';
+                return DataTableHelper::statusBadge($location->status);
             })
             ->addColumn('action', function($location) {
                 return ' <div class="flex flex-col sm:inline-flex sm:flex-row rounded-lg   gap-1">
