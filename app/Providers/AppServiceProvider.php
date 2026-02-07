@@ -26,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
          $this->loadGoogleStorageDriver();
+         
+         // Force HTTPS in production
+         if (app()->environment('production')) {
+             \URL::forceScheme('https');
+         }
     }
 
     private function loadGoogleStorageDriver(string $driverName = 'google') {
