@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\UserCreationService;
+use App\Helpers\DataTableHelper;
+use Illuminate\Support\Facades\Log;
 use Cartalyst\Sentinel\Laravel\Facades\Sentinel;
 use Illuminate\Support\Facades\Mail;
 // use Yaza\LaravelGoogleDriveStorage\Gdrive;
@@ -84,8 +87,7 @@ class UsersController extends Controller
     return $user->uploaded_time ? date('M d, Y h:i A', strtotime($user->uploaded_time)) : '-';
 })
             ->addColumn('status_badge', function($user) {
-                $color = $user->status === 'active' ? 'bg-emerald-50 text-emerald-600 dark:bg-white/10 dark:text-white' : 'bg-red-50 text-red-600 dark:bg-white/10 dark:text-white';
-                return '<span class="inline-flex items-center gap-x-1.5 py-1.5 px-3 rounded-full text-[10px] font-medium '.$color.'"> <i class="fa-duotone fa-circle-check fa-lg"></i> '.ucfirst($user->status).'</span>';
+                return DataTableHelper::statusBadge($user->status);
             })
             ->addColumn('action', function($user) {
                 return ' <div class="flex flex-col sm:inline-flex sm:flex-row rounded-lg gap-1">
@@ -116,93 +118,44 @@ class UsersController extends Controller
 
 
     public function storeUser(Request $request) {
-        $customMessages = [
-            'email.unique' => 'Email address already registered',
-            'phone.unique' => 'Phone number already registered',
-            'password.min' => 'Password must be at least 6 characters', 
-            'license.required' => 'License is required', 
-            '*.mimes' => 'Only JPEG, PNG, JPG, PDF and GIF images are allowed'
+        // Additional validation for user role (license document)
+        $additionalValidation = [
+            'license' => 'required|mimes:jpeg,png,jpg,webp,pdf|max:10240'
         ];
-    
-        $validator = Validator::make($request->all(), [
-    'firstname' => 'required|string|max:50',
-    'lastname' => 'required|string|max:50',
-    'email' => 'required|email|unique:users',
-    'phonecode' => 'required|string|max:5',
-    'phone' => ['required', 'unique:users'],
-    'password' => ['required'], 
-    'license'      => 'required|mimes:jpeg,png,jpg,webp,pdf|max:10240',
-], $customMessages);
-    
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first()
-            ]);
-        }
-    
+        
         try {
-            DB::beginTransaction(); 
-
-            $imagePath = NULL;
-            if ($request->hasFile('userimage')) {
-                $imagePath = $request->file('userimage')->store('profile_images', 'public'); 
-            } else {
-                $seed = random_int(10000, 9999999); 
-                $imagePath = "https://api.dicebear.com/9.x/dylan/svg?seed=".$seed."&backgroundColor=619eff,ffa6e6&facialHairProbability=0";
-            }
-    
-             
-            $licensePath = $request->file('license')->store('documents/license','public');
-    
-            $user = Sentinel::registerAndActivate([
-                'image' => $imagePath,
-                'email' => $request->email,
-                'phone_code' => $request->phonecode,
-                'phone' => $request->phone,
-                'password' => $request->password,
-                'first_name' => $request->firstname,
-                'last_name' => $request->lastname, 
-            ]);
-            $role = Sentinel::findRoleBySlug('user');
-            if ($role) {
-                $role->users()->attach($user);
-            } 
-              
-            DB::table('user_doc')->insert([ 
-                'users_id' =>$user->id,
-                'license' => $licensePath,
-                'status' => 'verified'
-            ]);
-
-            DB::table('users')
-                 ->where('id', $user->id)
-                 ->update([
-                 'email_verified' => 'yes',
-                 'phone_verified' => 'yes',
-                 ]);
-     
+            DB::beginTransaction();
             
-            DB::commit();
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Registration Successful!'
-            ]);
+            // Create user without auto-commit so we can wrap in our transaction
+            $result = UserCreationService::createUser($request, 'user', $additionalValidation, 'userimage', false);
+            
+            if ($result['success']) {
+                // Handle license document upload for users
+                $licensePath = $request->file('license')->store('documents/license','public');
+                
+                DB::table('user_doc')->insert([ 
+                    'users_id' => $result['user']->id,
+                    'license' => $licensePath,
+                    'status' => 'verified'
+                ]);
+                
+                DB::commit();
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Registration Successful!'
+                ]);
+            }
+            
+            DB::rollBack();
+            return response()->json($result);
+            
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Registration Error: ' . $e->getMessage()); 
-    
-            $errorMessage =  $e->getMessage();
-            if (strpos($e->getMessage(), 'users_email_unique') !== false) {
-                $errorMessage = 'Email address already registered';
-            } elseif (strpos($e->getMessage(), 'users_phone_unique') !== false) {
-                $errorMessage = 'Phone number already registered';
-            }
-            
+            Log::error('User registration error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => $errorMessage
+                'message' => 'Error during registration: ' . $e->getMessage()
             ]);
         }
     }

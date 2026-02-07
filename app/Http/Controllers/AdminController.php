@@ -10,9 +10,13 @@ use Illuminate\Validation\ValidationException;
 use Cartalyst\Sentinel\Laravel\Facades\Sentinel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\ImageUploadService;
+use App\Services\UserCreationService;
+use App\Helpers\DataTableHelper;
 
 class AdminController extends Controller
 {
+    use ImageUploadService;
     public function createAdmin()
     {
         return view('admin.createadmin');
@@ -57,8 +61,7 @@ class AdminController extends Controller
                         </div>';
             })
             ->addColumn('status_badge', function($user) {
-                $color = $user->status === 'active' ? 'bg-emerald-50 text-emerald-600 dark:bg-white/10 dark:text-white' : 'bg-red-50 text-red-600 dark:bg-white/10 dark:text-white';
-                return '<span class="inline-flex items-center gap-x-1.5 py-1.5 px-3 rounded-full text-[10px] font-medium '.$color.'"> <i class="fa-duotone fa-circle-check fa-lg"></i> '.ucfirst($user->status).'</span>';
+                return DataTableHelper::statusBadge($user->status);
             })
            
             ->editColumn('email', function($user) {
@@ -75,92 +78,9 @@ class AdminController extends Controller
 
 
     public function storeAdmin(Request $request) {
-        
-        $customMessages = [
-            'email.unique' => 'Email address already registered',
-            'phone.unique' => 'Phone number already registered',
-            'password.min' => 'Password must be at least 6 characters',
-            'aadhaar_card.required' => 'Aadhaar Card is required',
-            'pan_card.required' => 'PAN Card is required',
-            'license.required' => 'License is required',
-            '*.image' => 'The file must be an image',
-            '*.mimes' => 'Only JPEG, PNG, JPG, and GIF images are allowed'
-        ];
-    
-        $validator = Validator::make($request->all(), [
-            'firstname' => 'required|string|max:50',
-            'lastname' => 'required|string|max:50',
-            'email' => 'required|email|unique:users',
-            'phonecode' => 'required|string|max:5',
-            'phone' => ['required', 'unique:users'],
-            'password' => ['required']
-        ], $customMessages);
-    
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first()
-            ]);
-        }
-    
-        try {
-            DB::beginTransaction(); 
-
-            $imagePath = NULL;
-            if ($request->hasFile('adminimage')) {
-                $imagePath = $request->file('adminimage')->store('profile_images', 'public'); 
-            } else {
-                $seed = random_int(10000, 9999999); 
-                $imagePath = "https://api.dicebear.com/9.x/dylan/svg?seed=".$seed."&backgroundColor=619eff,ffa6e6&facialHairProbability=0";
-            }
-    
-             
-            $user = Sentinel::registerAndActivate([
-                'image' => $imagePath,
-                'email' => $request->email,
-                'phone_code' => $request->phonecode,
-                'phone' => $request->phone,
-                'password' => $request->password,
-                'first_name' => $request->firstname,
-                'last_name' => $request->lastname, 
-            ]);
-            $role = Sentinel::findRoleBySlug('admin');
-            if ($role) {
-                $role->users()->attach($user);
-            } 
-               
-            DB::table('users')
-                 ->where('id', $user->id)
-                 ->update([
-                 'email_verified' => 'yes',
-                 'phone_verified' => 'yes',
-                 ]);
-     
-            
-            DB::commit();
-    
-            return response()->json([
-                'success' => true,
-                'message' => 'Registration Successful!'
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            \Log::error('Registration Error: ' . $e->getMessage()); 
-    
-            $errorMessage =  $e->getMessage();
-            if (strpos($e->getMessage(), 'users_email_unique') !== false) {
-                $errorMessage = 'Email address already registered';
-            } elseif (strpos($e->getMessage(), 'users_phone_unique') !== false) {
-                $errorMessage = 'Phone number already registered';
-            }
-            
-            return response()->json([
-                'success' => false,
-                'message' => $errorMessage
-            ]);
-        }
+        $result = UserCreationService::createUser($request, 'admin', [], 'adminimage');
+        return response()->json($result);
     }
-
 
 
 
@@ -172,28 +92,8 @@ class AdminController extends Controller
 
     public function uploadImage(Request $request)
     {
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp'
-        ]);
-
         $user = Sentinel::check(); 
-        if ($request->hasFile('image')) { 
-            if ($user->image && !Str::startsWith($user->image, ['http://', 'https://'])) {
-                Storage::delete($user->image);
-            }
-
-            $path = $request->file('image')->store('profile_images', 'public');
-            DB::table('users')
-            ->where('id', $user->id)
-            ->update([
-                'image' => $path
-            ]);
-            return response()->json([
-                'image_url' => Storage::url($path)
-            ]);
-        }
-
-        return response()->json(['error' => 'Image upload failed']);
+        return $this->uploadProfileImage($request, $user);
     }
 
 

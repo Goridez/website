@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 
 use App\Events\BookingCancelled;
 use App\Notifications\BookingcancelledNotification;
+use App\Services\BookingQueryService;
 
 class UserBookingController extends Controller
 {
@@ -28,43 +29,7 @@ public function showLiveBooking()
  public function getLiveBookings()
     {
         $user = Sentinel::check();
-        $bookings = DB::table('bookings')
-            ->select([
-               'bookings.id',
-                'bookings.order_id',
-                'bookings.booking_pnr', 
-                'vehicle.name as car_make',
-                'vehicle.seats',
-                'variants.name as variant_name',
-                'car_model.name as model_name',
-                'car_category.name as category_name',
-                'bookings.booking_datetime', 
-                'bookings.car_status',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('car_model', 'car_model.id', '=', 'vehicle.car_model_id')
-            ->join('car_category', 'car_category.id', '=', 'vehicle.category_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','booked')
-            ->where('bookings.users_id',$user->id)
-            ->where(function($query) {
-                $query->whereBetween(DB::raw('CURDATE()'), [
-                    DB::raw('DATE(starttrip)'),
-                    DB::raw('DATE(endtrip)')
-                ]);
-            });
+        $bookings = BookingQueryService::userLiveBookings($user->id);
     
         
 
@@ -126,42 +91,7 @@ public function showUpcomingBooking()
  public function getUpcomingBookings()
     {
         $user = Sentinel::check();
-        $bookings = DB::table('bookings')
-            ->select([
-               'bookings.id',
-                'bookings.order_id',
-                'bookings.booking_pnr', 
-                'vehicle.name as car_make',
-                'vehicle.seats',
-                'variants.name as variant_name',
-                'car_model.name as model_name',
-                'car_category.name as category_name',
-                'bookings.booking_datetime', 
-                'bookings.payment_status',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                'bookings.cancelled_time',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('car_model', 'car_model.id', '=', 'vehicle.car_model_id')
-            ->join('car_category', 'car_category.id', '=', 'vehicle.category_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','booked')
-            ->where('bookings.users_id',$user->id)
-            ->where(function($query) { 
-                $query->whereRaw('CURDATE() < DATE(starttrip)');
-            })
-            ->orderBy('starttrip', 'asc'); 
+        $bookings = BookingQueryService::userUpcomingBookings($user->id); 
     
         
 
@@ -213,38 +143,7 @@ public function showCompletedBooking()
  public function getCompletedBookings()
     {
         $user = Sentinel::check();
-        $bookings = DB::table('bookings')
-            ->select([
-               'bookings.id',
-                'bookings.amount',
-                'bookings.booking_pnr', 
-                'vehicle.name as car_make',
-                'vehicle.seats',
-                'variants.name as variant_name',
-                'car_model.name as model_name',
-                'car_category.name as category_name',
-                'bookings.booking_datetime', 
-                'bookings.payment_status',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('car_model', 'car_model.id', '=', 'vehicle.car_model_id')
-            ->join('car_category', 'car_category.id', '=', 'vehicle.category_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','completed')
-            ->where('bookings.users_id',$user->id) 
-            ->orderBy('starttrip', 'asc'); 
+        $bookings = BookingQueryService::userCompletedBookings($user->id); 
     
         
 
@@ -286,40 +185,7 @@ public function showCancelledBooking()
  public function getCancelledBookings()
     {
         $user = Sentinel::check();
-        $bookings = DB::table('bookings')
-            ->select([
-               'bookings.id',
-                'bookings.amount',
-                'bookings.booking_pnr', 
-                'vehicle.name as car_make',
-                'vehicle.seats',
-                'variants.name as variant_name',
-                'car_model.name as model_name',
-                'car_category.name as category_name',
-                'bookings.booking_datetime', 
-                'bookings.payment_status',
-                'bookings.refund_status', 
-                'bookings.cancelled_time',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('car_model', 'car_model.id', '=', 'vehicle.car_model_id')
-            ->join('car_category', 'car_category.id', '=', 'vehicle.category_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','cancelled')
-            ->where('bookings.users_id',$user->id) 
-            ->orderBy('starttrip', 'asc'); 
+        $bookings = BookingQueryService::userCancelledBookings($user->id); 
     
         
 
