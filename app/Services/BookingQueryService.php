@@ -154,7 +154,7 @@ class BookingQueryService
             'bookings.car_status'
         ])
             ->where('bookings.status', 'booked')
-            ->whereRaw('NOW() BETWEEN starttrip AND endtrip');
+            ->whereRaw('NOW() BETWEEN `starttrip` AND `endtrip`');
     }
 
     /**
@@ -172,7 +172,7 @@ class BookingQueryService
             'users.email'
         ])
             ->where('bookings.status', 'booked')
-            ->whereRaw('NOW() < starttrip')
+            ->whereRaw('NOW() < `starttrip`')
             ->orderBy('starttrip', 'asc');
     }
 }
