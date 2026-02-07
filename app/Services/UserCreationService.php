@@ -16,13 +16,15 @@ class UserCreationService
      * @param string $roleSlug Role slug (admin, user, vendor, etc.)
      * @param array $additionalValidation Additional validation rules
      * @param string $imageFieldName Name of the image field in the request
+     * @param bool $autoCommit Whether to commit the transaction automatically
      * @return array
      */
     public static function createUser(
         Request $request, 
         string $roleSlug, 
         array $additionalValidation = [], 
-        string $imageFieldName = 'userimage'
+        string $imageFieldName = 'userimage',
+        bool $autoCommit = true
     ) {
         $customMessages = [
             'email.unique' => 'Email address already registered',
@@ -86,7 +88,9 @@ class UserCreationService
                     'phone_verified' => 'yes',
                 ]);
 
-            DB::commit();
+            if ($autoCommit) {
+                DB::commit();
+            }
 
             return [
                 'success' => true,
@@ -94,7 +98,9 @@ class UserCreationService
                 'user' => $user
             ];
         } catch (\Exception $e) {
-            DB::rollBack();
+            if ($autoCommit) {
+                DB::rollBack();
+            }
             return [
                 'success' => false,
                 'message' => 'Error creating user: ' . $e->getMessage()

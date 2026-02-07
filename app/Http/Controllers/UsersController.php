@@ -123,11 +123,14 @@ class UsersController extends Controller
             'license' => 'required|mimes:jpeg,png,jpg,webp,pdf|max:10240'
         ];
         
-        $result = UserCreationService::createUser($request, 'user', $additionalValidation, 'userimage');
-        
-        if ($result['success']) {
-            // Handle license document upload for users
-            try {
+        try {
+            DB::beginTransaction();
+            
+            // Create user without auto-commit so we can wrap in our transaction
+            $result = UserCreationService::createUser($request, 'user', $additionalValidation, 'userimage', false);
+            
+            if ($result['success']) {
+                // Handle license document upload for users
                 $licensePath = $request->file('license')->store('documents/license','public');
                 
                 DB::table('user_doc')->insert([ 
@@ -136,21 +139,25 @@ class UsersController extends Controller
                     'status' => 'verified'
                 ]);
                 
+                DB::commit();
+                
                 return response()->json([
                     'success' => true,
                     'message' => 'Registration Successful!'
                 ]);
-            } catch (\Exception $e) {
-                // If document upload fails, still return success since user was created
-                Log::error('License upload error: ' . $e->getMessage());
-                return response()->json([
-                    'success' => true,
-                    'message' => 'User created but document upload failed'
-                ]);
             }
+            
+            DB::rollBack();
+            return response()->json($result);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User registration error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error during registration: ' . $e->getMessage()
+            ]);
         }
-        
-        return response()->json($result);
     }
 
     public function fetchSingleUserDetails(Request $request)
