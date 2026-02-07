@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 trait ImageUploadService
 {
@@ -30,7 +31,7 @@ trait ImageUploadService
                     Storage::delete($user->image);
                 } catch (\Exception $e) {
                     // Log but don't fail - continue with upload
-                    \Log::warning('Failed to delete old image: ' . $user->image . ' - ' . $e->getMessage());
+                    Log::warning('Failed to delete old image: ' . $user->image . ' - ' . $e->getMessage());
                 }
             }
 

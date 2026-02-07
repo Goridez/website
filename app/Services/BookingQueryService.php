@@ -172,9 +172,7 @@ class BookingQueryService
             'users.email'
         ])
             ->where('bookings.status', 'booked')
-            ->where(function($query) { 
-                $query->where(DB::raw('NOW()'), '<', DB::raw('starttrip'));
-            })
+            ->whereRaw('NOW() < starttrip')
             ->orderBy('starttrip', 'asc');
     }
 }
