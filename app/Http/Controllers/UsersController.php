@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Services\UserCreationService;
 use App\Helpers\DataTableHelper;
+use Illuminate\Support\Facades\Log;
 use Cartalyst\Sentinel\Laravel\Facades\Sentinel;
 use Illuminate\Support\Facades\Mail;
 // use Yaza\LaravelGoogleDriveStorage\Gdrive;
@@ -141,7 +142,7 @@ class UsersController extends Controller
                 ]);
             } catch (\Exception $e) {
                 // If document upload fails, still return success since user was created
-                \Log::error('License upload error: ' . $e->getMessage());
+                Log::error('License upload error: ' . $e->getMessage());
                 return response()->json([
                     'success' => true,
                     'message' => 'User created but document upload failed'

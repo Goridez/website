@@ -154,10 +154,7 @@ class BookingQueryService
             'bookings.car_status'
         ])
             ->where('bookings.status', 'booked')
-            ->where(function($query) {
-                $query->where(DB::raw('NOW()'), '>=', DB::raw('starttrip'))
-                      ->where(DB::raw('NOW()'), '<=', DB::raw('endtrip'));
-            });
+            ->whereRaw('NOW() BETWEEN starttrip AND endtrip');
     }
 
     /**

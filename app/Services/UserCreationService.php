@@ -115,7 +115,8 @@ class UserCreationService
             return $request->file($imageFieldName)->store('profile_images', 'public');
         }
 
-        $seed = random_int(10000, 9999999);
+        // Use random_bytes for cryptographically secure random generation
+        $seed = bin2hex(random_bytes(8));
         return "https://api.dicebear.com/9.x/dylan/svg?seed=" . $seed . "&backgroundColor=619eff,ffa6e6&facialHairProbability=0";
     }
 }

@@ -26,7 +26,12 @@ trait ImageUploadService
         if ($request->hasFile('image')) { 
             // Delete old image if it exists and is not a URL
             if ($user->image && !Str::startsWith($user->image, ['http://', 'https://'])) {
-                Storage::delete($user->image);
+                try {
+                    Storage::delete($user->image);
+                } catch (\Exception $e) {
+                    // Log but don't fail - continue with upload
+                    \Log::warning('Failed to delete old image: ' . $user->image . ' - ' . $e->getMessage());
+                }
             }
 
             $path = $request->file('image')->store('profile_images', 'public');
