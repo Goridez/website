@@ -17,46 +17,14 @@ use App\Exports\BookingsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Log;
 
+use App\Services\BookingQueryService;
+
 
 class BookingController extends Controller
 {
     public function getLiveBookings(Request $request)
     {
-        $bookings = DB::table('bookings')
-            ->select([
-                'bookings.id',
-                'bookings.order_id',
-                'bookings.booking_pnr',
-                'users.first_name',
-                'users.last_name',
-                'users.phone_code',
-                'users.phone',
-                'users.email',
-                'vehicle.name as car_make',
-                'variants.name as variant_name',
-                'bookings.booking_datetime',
-                'bookings.payment_status',
-                'bookings.car_status',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','booked')
-           ->where(function($query) {
-               $query->where(DB::raw('NOW()'), '>=', DB::raw('starttrip'))
-                     ->where(DB::raw('NOW()'), '<=', DB::raw('endtrip'));
-           });
+        $bookings = BookingQueryService::adminLiveBookings();
 
 
             if ($request->location && $request->location !== 'all') {
@@ -300,40 +268,7 @@ class BookingController extends Controller
 
     public function getUpcomingBookings(Request $request)
     {
-        $bookings = DB::table('bookings')
-            ->select([
-                'bookings.id',
-                'bookings.order_id',
-                'bookings.booking_pnr',
-                'users.first_name',
-                'users.last_name',
-                'users.phone_code',
-                'users.phone',
-                'users.email',
-                'vehicle.name as car_make',
-                'variants.name as variant_name',
-                'bookings.booking_datetime',
-                'bookings.payment_status',
-                'bookings.starttrip',
-                'bookings.endtrip',
-                'bookings.mode',
-                DB::raw("CONCAT(pick_drop_location.name, ' → ', destination.name) as route"),
-                DB::raw("CASE 
-                            WHEN bookings.payment_status = 'paid' THEN 'bg-emerald-50 text-[10px] text-emerald-600'
-                            ELSE 'bg-red-50 text-red-600 text-[10px]'
-                         END as status_class")
-            ])
-            ->join('users', 'users.id', '=', 'bookings.users_id')
-            ->join('vehicle_details', 'vehicle_details.id', '=', 'bookings.vehicle_details_id')
-            ->join('vehicle', 'vehicle.id', '=', 'vehicle_details.vehicle_id')
-            ->join('variants', 'variants.id', '=', 'vehicle_details.variant_id')
-            ->join('pick_drop_location', 'pick_drop_location.id', '=', 'bookings.pickup_location_id')
-            ->join('destination', 'destination.id', '=', 'bookings.destination_id')
-            ->where('bookings.status','booked')
-            ->where(function($query) { 
-                $query->where(DB::raw('NOW()'), '<', DB::raw('starttrip'));
-            })
-            ->orderBy('starttrip', 'asc'); 
+        $bookings = BookingQueryService::adminUpcomingBookings(); 
 
             if ($request->location && $request->location !== 'all') {
                   $bookings->where('bookings.location_id', $request->location);

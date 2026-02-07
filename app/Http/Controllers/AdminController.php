@@ -10,9 +10,11 @@ use Illuminate\Validation\ValidationException;
 use Cartalyst\Sentinel\Laravel\Facades\Sentinel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\ImageUploadService;
 
 class AdminController extends Controller
 {
+    use ImageUploadService;
     public function createAdmin()
     {
         return view('admin.createadmin');
@@ -172,28 +174,8 @@ class AdminController extends Controller
 
     public function uploadImage(Request $request)
     {
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp'
-        ]);
-
         $user = Sentinel::check(); 
-        if ($request->hasFile('image')) { 
-            if ($user->image && !Str::startsWith($user->image, ['http://', 'https://'])) {
-                Storage::delete($user->image);
-            }
-
-            $path = $request->file('image')->store('profile_images', 'public');
-            DB::table('users')
-            ->where('id', $user->id)
-            ->update([
-                'image' => $path
-            ]);
-            return response()->json([
-                'image_url' => Storage::url($path)
-            ]);
-        }
-
-        return response()->json(['error' => 'Image upload failed']);
+        return $this->uploadProfileImage($request, $user);
     }
 
 

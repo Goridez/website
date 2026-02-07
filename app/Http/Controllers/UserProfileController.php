@@ -9,9 +9,11 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\ImageUploadService;
 
 class UserProfileController extends Controller
 {
+    use ImageUploadService;
     public function showProfilePage() {
          
         return view('user.profile');
@@ -19,28 +21,8 @@ class UserProfileController extends Controller
 
     public function uploadImage(Request $request)
     {
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp'
-        ]);
-
         $user = Sentinel::check(); 
-        if ($request->hasFile('image')) { 
-            if ($user->image && !Str::startsWith($user->image, ['http://', 'https://'])) {
-                Storage::delete($user->image);
-            }
-
-            $path = $request->file('image')->store('profile_images', 'public');
-            DB::table('users')
-            ->where('id', $user->id)
-            ->update([
-                'image' => $path
-            ]);
-            return response()->json([
-                'image_url' => Storage::url($path)
-            ]);
-        }
-
-        return response()->json(['error' => 'Image upload failed']);
+        return $this->uploadProfileImage($request, $user);
     }
 
 
