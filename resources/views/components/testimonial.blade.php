@@ -1,22 +1,32 @@
 
 <!-- Testimonials -->
 <div class="overflow-hidden bg-gray-800 dark:bg-neutral-950">
-    <div class="relative max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
+    <div class="relative max-w-[88rem] px-4 py-2 sm:px-6 lg:px-8 lg:py-8 mx-auto">
 
       
    
       <!-- Title -->
       <div class="max-w-2xl w-3/4 lg:w-1/2 mb-20 sm:mb-10 md:mb-6">
-        <h2 class="text-xl sm:text-3xl lg:text-4xl text-white font-semibold font-VietanamPro">
-          Preferred by Travelers and Individuals.
-        </h2>
+         <span class="inline-block px-3 py-1 text-sm font-semibold text-yellow-300 bg-blue-400/10 rounded-full mb-4">
+                ★ 4.9 Rating on Google
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white font-VietanamPro leading-tight">
+                Preferred by Travelers 
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
+                    and Individuals
+                </span>
+            </h2> 
       </div>  
     
          
     
       
-    <div class="relative" >
- <div class="absolute top-0 left-0 right-0 h-4  bg-gradient-to-b from-gray-800 to-transparent opacity-10 z-10"></div>
+    <div class="relative mt-10" >
+ <div class="absolute top-0 left-0 right-0 h-4   bg-gradient-to-b from-gray-800 to-transparent opacity-10 z-10"></div>
+   
+      
+      
+
     <iframe  loading="lazy" src='https://widgets.sociablekit.com/google-reviews/iframe/25558313' frameborder='0' width='100%' height='580' class="no-scrollbar"></iframe>
       <div class="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-gray-800 to-transparent opacity-10 z-10"></div>
     </div>
@@ -60,3 +70,4 @@
       </div>
     </div>
     <!-- End Testimonials -->
+ 

@@ -237,9 +237,9 @@ animation:
                   :image="asset('images/tempo/urbania13seater.webp')"
                   :seat="13"
                   :fuel="'Diesel'"
-                  :name="'Traveller 13 Seater'"
+                  :name="'Force Urbania 13 Seater'"
                   :rate="'₹6,000 - ₹8,300'"
-                  :detailsID="'traveller'"
+                  :detailsID="'urbania'"
                   />
             </div>
             <!-- Card 2 -->
@@ -248,9 +248,9 @@ animation:
                   :image="asset('images/tempo/urbania17seater.webp')"
                   :seat="17"
                   :fuel="'Diesel'"
-                  :name="'Traveller 17 Seater'"
+                  :name="'Force Urbania 17 Seater'"
                   :rate="'₹6,500 - ₹8,700'"
-                  :detailsID="'traveller'"
+                  :detailsID="'urbania'"
                   />
             </div>
          </div>
@@ -304,7 +304,7 @@ animation:
 <div class="container max-w-7xl mx-auto p-4 mb-20 mt-10">
 <div class="text-center">
          <h2 class="text-xs font-semibold text-gray-500 uppercase mb-3">
-            Urbania Rental Service
+         URBANIA RENTAL SERVICE GUWAHATI
          </h2>
          <div class="flex items-center justify-center gap-4">
             <!-- Needle Left -->
@@ -350,29 +350,18 @@ animation:
       <!-- Card 2: Our Fleet of Tempo Travellers -->
       <div class="bg-white rounded-4xl border-[rgba(109,40,217)] border-2  shadow-[7px_7px_0px_0px_rgba(109,40,217)] p-6 flex flex-col">
          <h2 class="text-xl font-bold text-gray-700 mb-4 font-Funnel text-center">Our Fleet of Force Urbania</h2>
-         {{-- 
-         <h3 class="text-lg font-semibold text-gray-700 mb-4">Explore Our Fleet – Tempo Traveller and Force Urbania Rent in Guwahati</h3>
-         --}}
-         {{-- 
-         <p class="text-gray-600 mb-4">We offer a diverse fleet of Tempo Travellers and Force Urbania vehicles to cater to your travel needs:</p>
-         --}}
+        
          <ul class="space-y-4 text-gray-600 text-sm font-VietanamPro bg-gray-100 p-4 rounded-2xl">
             <li class="flex items-start">
                <i class="fa-solid fa-circle-check mr-2.5 mt-1 text-green-500"></i>
-               <span><strong>9-Seater Tempo Traveller ~ </strong> Perfect for small groups and families.</span>
+               <span><strong>
+13 - Seater Urbania</strong> </span>
             </li>
             <li class="flex items-start">
                <i class="fa-solid fa-circle-check mr-2.5 mt-1 text-green-500"></i>
-               <span><strong>12-Seater Tempo Traveller ~ </strong> Ideal for medium-sized groups.</span>
+               <span><strong>17 - Seater Urbania </strong>  </span>
             </li>
-            <li class="flex items-start">
-               <i class="fa-solid fa-circle-check mr-2.5 mt-1 text-green-500"></i>
-               <span><strong>16-Seater Tempo Traveller ~ </strong> Great for corporate outings or large families.</span>
-            </li>
-            <li class="flex items-start">
-               <i class="fa-solid fa-circle-check mr-2.5 mt-1 text-green-500"></i>
-               <span><strong>26-Seater Tempo Traveller ~ </strong> A premium option for luxury group travel.</span>
-            </li>
+            
          </ul>
       </div>
       <!-- Card 3 ~  Pricing and Packages -->

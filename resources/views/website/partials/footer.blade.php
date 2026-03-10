@@ -58,7 +58,7 @@
                 </a>
             
   
-                <p class="py-6 text-neutral-400 text-sm text-justify    lg:text-left font-VietanamPro">Goridez brings you the most affordable Self-Drive Car Rentals where we strive to bring you hassle free booking and travelling experience.</p>
+                <p class="py-6 text-neutral-400 text-sm text-justify    lg:text-left font-VietanamPro">Goridez brings you the most affordable Self Drive Car Rentals in Guwahati, where we strive to bring you hassle free booking and travelling experience.</p>
                 <div class="text-center lg:text-left flex">
                 <a class="font-VietanamPro  mr-3 text-xs text-white flex gap-1 items-center"><svg class="size-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail-icon lucide-mail"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> info@goridez.com</a>
                 <a href="tel:+918761080440" class="font-VietanamPro   text-xs text-white flex gap-1 items-center"><svg class="size-3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-headset-icon lucide-headset"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></svg> +91 8761080440</a>

@@ -135,7 +135,7 @@
 
         <!-- Typing Text Effect -->
       <div class="text-center mb-8">
-        <h1 class="text-3xl md:text-3xl lg:text-3xl font-bold text-white typing-text">
+        <h1 class="text-2xl md:text-3xl lg:text-3xl font-bold text-white typing-text">
           <span id="typing-text"></span>
           <span class="typing-cursor text-rose-500 text-4xl">_</span>
         </h1> 

@@ -25,7 +25,7 @@
           <!-- End Title -->
   
           <div class="mt-5 max-w-3xl">
-            <p class="text-sm md:text-md text-gray-500 dark:text-neutral-400 font-VietanamPro">GoRidez offers the best self drive car rental service, featuring a diverse fleet of well-maintained vehicles, hassle-free online booking, and transparent, affordable pricing.</p>
+            <p class="text-sm md:text-md text-gray-500 dark:text-neutral-400 font-VietanamPro">GoRidez offers the best self drive car rental service in Guwahati, featuring a diverse fleet of well-maintained vehicles, hassle-free online booking, and transparent, affordable pricing.</p>
           </div>
   
           <!-- Buttons -->

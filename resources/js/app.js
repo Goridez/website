@@ -285,6 +285,46 @@ $('.owl-trending-offers').owlCarousel({
 	stageClass: 'flex justify-start',
 	responsiveClass: true
 });
+$('.owl-next-coupon').click(function() {
+	$('.owl-trending-offers').trigger('next.owl.carousel');
+});
+$('.owl-prev-coupon').click(function() {
+	$('.owl-trending-offers').trigger('prev.owl.carousel');
+});
+
+
+   $('.reviewCarousel').owlCarousel({
+            loop: true,
+            margin: 20,
+            nav: false,
+            dots: true,
+            autoplay: true,
+            autoplayTimeout: 5000,
+            autoplayHoverPause: true,
+            smartSpeed: 700,
+            responsive: {
+                0: {
+                    items: 1
+                },
+                640: {
+                    items: 2
+                },
+                1024: {
+                    items: 3
+                }
+            }
+        });
+
+        // Custom navigation
+        $('.review-prev').click(function() {
+            $('.reviewCarousel').trigger('prev.owl.carousel');
+        });
+
+        $('.review-next').click(function() {
+            $('.reviewCarousel').trigger('next.owl.carousel');
+        });
+  
+
 
 
 $('.owl-carousel-tempo').owlCarousel({
@@ -2126,109 +2166,118 @@ $('#applyCouponBtn').on('click', function() {
 ---------------------------------------------*/
 $('#checkoutForm').parsley();
 $('#checkoutForm').on('submit', function(e) {
-	e.preventDefault();
+    e.preventDefault();
    
-	const form = $(this);
- 
-	if (!form.parsley().isValid()) {
-		Swal.fire('Error','Please Fill All The Fields!','error');
-		return;
-	}
-
-	$.ajax({
-		url: route('payment'),
-		method: 'POST',
-		data: form.serialize(),
-		dataType: 'JSON',
-		headers: {
-		    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-		},
-		beforeSend: function() { 
-			$('#makePayment').html('<svg class="inline-block mr-2" width="20" height="20" stroke="#fff" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>.spinner_V8m1{transform-origin:center;animation:spinner_zKoa 2s linear infinite}.spinner_V8m1 circle{stroke-linecap:round;animation:spinner_YpZS 1.5s ease-in-out infinite}@keyframes spinner_zKoa{100%{transform:rotate(360deg)}}@keyframes spinner_YpZS{0%{stroke-dasharray:0 150;stroke-dashoffset:0}47.5%{stroke-dasharray:42 150;stroke-dashoffset:-16}95%,100%{stroke-dasharray:42 150;stroke-dashoffset:-59}}</style><g class="spinner_V8m1"><circle cx="12" cy="12" r="9.5" fill="none" stroke-width="3"></circle></g></svg>  Processing...').prop('disabled', true);
-		},
-		success: function(response) {
-			$('html, body').animate({ scrollTop: 0 }, 500);
-			$('#makePayment').html(' Proceed to Booking').prop('disabled', false);
-			var options = {
-				"key": import.meta.env.VITE_RAZORPAY_KEY, 
-				"amount": response.amount,  
-				"currency": "INR",
-				"name": "Goridez",  
-				"description": "Booking Payment", 
-				"order_id": response.order_id,   
-				"handler": function (razorpayResponse) { 
-                 $.ajax({
-                  url:  route('payment.callback'),
-                 method: 'POST',
-                   data: {
-                razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-                razorpay_order_id: razorpayResponse.razorpay_order_id,
-                razorpay_signature: razorpayResponse.razorpay_signature
-                },
-                headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-               }, 
-                success: function (response) {
-			 
-                if(response.success)
-				{  
-					$('#checkOutContainer').fadeOut(300, function() {
-						$('#paymentSuccessContainer').fadeIn(300, function() { 
-							const audio = new Audio('/sounds/booked.mp3');
-                            audio.play();  
-							confetti({
-								particleCount: 250,
-								spread: 100,
-								origin: {
-									y: 0.6
-								}
-							});  
-						});
-					});
-					
-					let seconds = 10;
-					const countdownElement = $('#countdown'); 
-					const countdownInterval = setInterval(() => {
-					seconds--;
-					countdownElement.text(seconds);
-					if (seconds <= 0) {
-					clearInterval(countdownInterval);
-					window.location.href = route('dashboard'); 
-					}
-					}, 1000);
- 
-
-					$('#userEmail').text(response.useremail); 
-					$('#bookingPNR').text(response.pnr);
-					$('#paymentTotal').text('₹ '+response.totalamount+'.00')
-					$('#orderID').text(response.orderid);
-					$('#bookingDateTime').text(response.datetime);
- 
-				}
-
-                  },
-                   error: function (xhr) {
-                      alert('Payment verification failed');
-                   }
-               });
-             },
-				"prefill": { 
-					"name": response.name, 
-					"email": response.email,
-					"contact": response.contact 
-				}
-			};
-			    var rzp = new Razorpay(options); 
-				rzp.open(); 
-		}, 
-		complete: function() {
-			$('#makePayment').html(' Proceed to Booking').prop('disabled', false);
-		}
-	});
+    const form = $(this);
+     
+    const termsCheckbox = $('input[type="checkbox"][required]');
+    
+    if (!termsCheckbox.is(':checked')) {
+       Swal.fire({
+    title: 'Oops!',
+    text: 'Please agree to the Terms and Conditions and Privacy Policy',
+    icon: 'warning',
+    confirmButtonColor: '#e11d48',
+    customClass: {
+        title: 'font-VietanamPro',
+        htmlContainer: 'font-Poppins',
+        confirmButton: 'font-VietanamPro'
+    }
 });
+        return;
+    }
+ 
+    if (!form.parsley().isValid()) {
+        Swal.fire('Error','Please Fill All The Fields!','error');
+        return;
+    }
 
-
-
+    $.ajax({
+        url: route('payment'),
+        method: 'POST',
+        data: form.serialize(),
+        dataType: 'JSON',
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function() { 
+            $('#makePayment').html('<svg class="inline-block mr-2" width="20" height="20" stroke="#fff" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>.spinner_V8m1{transform-origin:center;animation:spinner_zKoa 2s linear infinite}.spinner_V8m1 circle{stroke-linecap:round;animation:spinner_YpZS 1.5s ease-in-out infinite}@keyframes spinner_zKoa{100%{transform:rotate(360deg)}}@keyframes spinner_YpZS{0%{stroke-dasharray:0 150;stroke-dashoffset:0}47.5%{stroke-dasharray:42 150;stroke-dashoffset:-16}95%,100%{stroke-dasharray:42 150;stroke-dashoffset:-59}}</style><g class="spinner_V8m1"><circle cx="12" cy="12" r="9.5" fill="none" stroke-width="3"></circle></g></svg>  Processing...').prop('disabled', true);
+        },
+        success: function(response) {
+            $('html, body').animate({ scrollTop: 0 }, 500);
+            $('#makePayment').html(' Proceed to Booking').prop('disabled', false);
+            var options = {
+                "key": import.meta.env.VITE_RAZORPAY_KEY, 
+                "amount": response.amount,  
+                "currency": "INR",
+                "name": "Goridez",  
+                "description": "Booking Payment", 
+                "order_id": response.order_id,   
+                "handler": function (razorpayResponse) { 
+                    $.ajax({
+                        url:  route('payment.callback'),
+                        method: 'POST',
+                        data: {
+                            razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+                            razorpay_order_id: razorpayResponse.razorpay_order_id,
+                            razorpay_signature: razorpayResponse.razorpay_signature
+                        },
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        }, 
+                        success: function (response) {
+                            if(response.success) {  
+                                $('#checkOutContainer').fadeOut(300, function() {
+                                    $('#paymentSuccessContainer').fadeIn(300, function() { 
+                                        const audio = new Audio('/sounds/booked.mp3');
+                                        audio.play();  
+                                        confetti({
+                                            particleCount: 250,
+                                            spread: 100,
+                                            origin: {
+                                                y: 0.6
+                                            }
+                                        });  
+                                    });
+                                });
+                                
+                                let seconds = 10;
+                                const countdownElement = $('#countdown'); 
+                                const countdownInterval = setInterval(() => {
+                                    seconds--;
+                                    countdownElement.text(seconds);
+                                    if (seconds <= 0) {
+                                        clearInterval(countdownInterval);
+                                        window.location.href = route('dashboard'); 
+                                    }
+                                }, 1000);
+                                
+                                $('#userEmail').text(response.useremail); 
+                                $('#bookingPNR').text(response.pnr);
+                                $('#paymentTotal').text('₹ '+response.totalamount+'.00')
+                                $('#orderID').text(response.orderid);
+                                $('#bookingDateTime').text(response.datetime);
+                            }
+                        },
+                        error: function (xhr) {
+                            Swal.fire('Error','Payment verification failed','error');
+                        }
+                    });
+                },
+                "prefill": { 
+                    "name": response.name, 
+                    "email": response.email,
+                    "contact": response.contact 
+                }
+            };
+            var rzp = new Razorpay(options); 
+            rzp.open(); 
+        }, 
+        complete: function() {
+            $('#makePayment').html(' Proceed to Booking').prop('disabled', false);
+        }
+    });
+});
 
 /*========================================================== 
                    USER  JS

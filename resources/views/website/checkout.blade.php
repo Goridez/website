@@ -205,12 +205,14 @@ $user = Sentinel::check();
                                   <option value=""></option>
                                   @if(count($pickdropOptions) > 0)
         @foreach($pickdropOptions as $pickup)
-            <option value="{{ $pickup->id }}" 
-                data-charge="{{ $pickup->name === 'Airport' ? 600 : ($pickup->name === 'Railway Station' ? 350 : 0) }}"
-                data-type="{{ $pickup->name === 'Airport' ? 'airport' : ($pickup->name === 'Railway Station' ? 'railway' : 'regular') }}">
-                {{ $pickup->name }}
-            </option>  
-        @endforeach 
+    @if(!in_array($pickup->name, ['Airport', 'Railway Station']))
+        <option value="{{ $pickup->id }}" 
+                data-charge="0"
+                data-type="regular">
+            {{ $pickup->name }}
+        </option>
+    @endif
+@endforeach
     @endif  
                                   </select> 
                             </div>
@@ -233,13 +235,15 @@ $user = Sentinel::check();
                                    
                                     <option value=""></option>
                                    @if(count($pickdropOptions) > 0)
-    @foreach($pickdropOptions as $dropoff)
+  @foreach($pickdropOptions as $dropoff)
+    @if(!in_array($dropoff->name, ['Airport', 'Railway Station']))
         <option value="{{ $dropoff->id }}" 
-            data-charge="{{ $dropoff->name === 'Airport' ? 600 : ($dropoff->name === 'Railway Station' ? 350 : 0) }}"
-            data-type="{{ $dropoff->name === 'Airport' ? 'airport' : ($dropoff->name === 'Railway Station' ? 'railway' : 'regular') }}">
+                data-charge="0"
+                data-type="regular">
             {{ $dropoff->name }}
-        </option>  
-    @endforeach 
+        </option>
+    @endif
+@endforeach
 @endif
                                   </select> 
                             </div>
@@ -614,7 +618,7 @@ $user = Sentinel::check();
         </label>
     </div>
 </div>
-            </form>
+           
                 
                 <!-- Proceed to Booking Button -->
                 <div>
@@ -631,12 +635,28 @@ $user = Sentinel::check();
     </div>
 @endif
 
-
+<div class="flex items-start my-4">
+  <div class="flex items-center h-5">
+   <input type="checkbox" required 
+          value="1" 
+          class="w-4 h-4 text-rose-600 bg-gray-100 border-gray-300 rounded focus:ring-rose-500 focus:ring-2 
+                 checked:bg-rose-600 checked:border-rose-600 
+                 focus:checked:bg-rose-600 
+                 indeterminate:bg-gray-300
+                 accent-rose-600">
+  </div>
+  <label class="ml-2 text-sm font-VietanamPro text-gray-900">
+    I agree to the 
+    <a href="{{route('terms')}}" class="text-rose-600 hover:underline">Terms and Conditions</a> 
+    and 
+    <a href="{{route('privacy')}}" class="text-rose-600 hover:underline">Privacy Policy</a>.
+  </label>
+</div>
+ </form>
 
                     <button id="makePayment" form="checkoutForm" class="w-full bg-gradient-to-br from-rose-500 to-rose-600  text-white font-bold py-4 px-6 rounded-lg transition duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer font-VietanamPro">
                          Proceed to Booking
                     </button>
-                    <p class="text-xs text-gray-500 text-center mt-4 font-Poppins">By proceeding, you agree to our <a href="#" class="text-rose-600 hover:underline">Terms and Conditions</a> and <a href="#" class="text-rose-600 hover:underline">Privacy Policy</a>.</p>
                 </div>
             </div>
         </div>

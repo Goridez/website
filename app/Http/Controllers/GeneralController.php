@@ -690,7 +690,7 @@ function calculateTripPrice($startTrip, $endTrip, $hourlyRate)
         
     }
 
-    public function applyCoupon(Request $request)
+   public function applyCoupon(Request $request)
 {
     if (!Sentinel::check() || Sentinel::getUser()->roles()->first()->slug != 'user') {
         return response()->json([
@@ -774,6 +774,48 @@ function calculateTripPrice($startTrip, $endTrip, $hourlyRate)
             'message' => 'This coupon has already been applied'
         ]);
     }
+
+    // ============ NEW CONDITIONS ============
+    
+    // Condition 1: Check for WELCOME5 coupon - user must have no previous bookings
+    if ($coupon->name === 'WELCOME5') {
+        $hasPreviousBookings = DB::table('bookings')
+            ->where('users_id', $user->id)
+            ->exists();
+        
+        if ($hasPreviousBookings) {
+            return response()->json([
+                'success' => false,
+                'message' => 'WELCOME5 coupon is only for first-time customers'
+            ]);
+        }
+    }
+    
+    // Condition 2: Check for GORIDEZ10 coupon - minimum 4 days trip duration
+    if ($coupon->name === 'GORIDEZ10') {
+        $tripDuration = $selectedCar['tripDuration'] ?? 0;
+        
+        if ($tripDuration < 4) {
+            return response()->json([
+                'success' => false,
+                'message' => 'GORIDEZ10 coupon requires minimum 4 days trip duration. Your trip is only ' . $tripDuration . ' days.'
+            ]);
+        }
+    }
+    
+    // Condition 3: Check for GORIDEZ15 coupon - minimum 7 days trip duration
+    if ($coupon->name === 'GORIDEZ15') {
+        $tripDuration = $selectedCar['tripDuration'] ?? 0;
+        
+        if ($tripDuration < 7) {
+            return response()->json([
+                'success' => false,
+                'message' => 'GORIDEZ15 coupon requires minimum 7 days trip duration. Your trip is only ' . $tripDuration . ' days.'
+            ]);
+        }
+    }
+    
+    // ============ END NEW CONDITIONS ============
 
     $discount = round($selectedCar['total'] * ($coupon->discount_percentage / 100));
     $couponDetails = [
